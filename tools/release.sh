@@ -13,8 +13,18 @@ fail() { echo "::error::$1"; echo "**FAILED:** $1" >> "$GITHUB_STEP_SUMMARY"; ex
 hex() { tr -d ':' | tr 'A-F' 'a-f'; }
 
 printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RELEASE_STORE_FILE" 2>/dev/null || fail "KEYSTORE_BASE64 is not valid base64"
+diagnose() {
+  local f="$RELEASE_STORE_FILE" magic type=unrecognised
+  magic=$(head -c4 "$f" | od -An -tx1 | tr -d ' \n')
+  case "$magic" in feedfeed) type=JKS ;; 3082*|3080*) type="PKCS12 (DER)" ;; esac
+  echo "DIAG decoded file: $(stat -c%s "$f") bytes, type: $type"
+  opens() { P="$1" keytool -list -keystore "$f" -storepass:env P >/dev/null 2>&1 && echo yes || echo no; }
+  echo "DIAG opens with KEYSTORE_PASSWORD without surrounding spaces/newlines: $(opens "$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')")"
+  echo "DIAG opens with KEY_PASSWORD used as store password: $(opens "$KEY_PASSWORD")"
+  [ "$KEYSTORE_PASSWORD" = "$KEY_PASSWORD" ] && echo "DIAG the two password secrets are identical" || echo "DIAG the two password secrets differ"
+}
 LIST=$(keytool -J-Duser.language=en -list -v -keystore "$RELEASE_STORE_FILE" -storepass:env KEYSTORE_PASSWORD 2>&1) ||
-  fail "keystore cannot be opened: $(grep -m1 'keytool error' <<<"$LIST" || echo 'unknown keytool error')"
+  { diagnose; fail "keystore cannot be opened: $(grep -m1 'keytool error' <<<"$LIST" || echo 'unknown keytool error')"; }
 [ "$(grep -c 'Entry type: PrivateKeyEntry' <<<"$LIST")" = 1 ] || fail "expected exactly one private key in the keystore"
 export RELEASE_KEY_ALIAS=$(sed -n 's/^Alias name: //p' <<<"$LIST" | head -1)
 KEY_SHA=$(sed -n 's/^[[:space:]]*SHA256: //p' <<<"$LIST" | head -1 | hex)
@@ -50,19 +60,3 @@ grep -q application-debuggable <<<"$BADGING" && fail "release APK is debuggable"
 } >> "$GITHUB_STEP_SUMMARY"
 echo "RELEASE applicationId=$PACKAGE version=$VERSION sha256=$KEY_SHA"
 
-# Compare with every APK still stored by earlier builds, and with the fingerprint the old app displayed.
-CLAIMED=$(echo CD:39:CC:CB:6B:39:DE:3B:8F:DF:3B:EC:DB:98:64:ED:79:3E:E1:F2:46:D2:AE:67:4B:36:AD:1D:4C:41:CE:3F | hex)
-[ "$KEY_SHA" = "$CLAIMED" ] && echo "COMPARE old settings screen: MATCH" || echo "COMPARE old settings screen: DIFFERENT ($CLAIMED)"
-gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-  --jq '.artifacts[] | select(.name=="IP-Camera-Recovery-Pro" and .expired==false) | "\(.id) \(.created_at)"' |
-while read -r id created; do
-  d="$RUNNER_TEMP/old-$id"; mkdir -p "$d"
-  gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$d/a.zip" && unzip -qo "$d/a.zip" -d "$d"
-  for old in $(find "$d" -name '*.apk'); do
-    sha=$("$TOOLS/apksigner" verify --print-certs "$old" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
-    dn=$("$TOOLS/apksigner" verify --print-certs "$old" | sed -n 's/^Signer #1 certificate DN: //p')
-    info=$("$TOOLS/aapt2" dump badging "$old" | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 versionCode=\2/p")
-    same=DIFFERENT; [ "$sha" = "$KEY_SHA" ] && same=MATCH
-    echo "COMPARE old build $created: $same $info sha256=$sha signer=[$dn]"
-  done
-done

@@ -41,7 +41,7 @@ gradle assembleRelease bundleRelease
 APK=app/build/outputs/apk/release/app-release.apk
 AAB=app/build/outputs/bundle/release/app-release.aab
 [ -f "$APK" ] && [ -f "$AAB" ] || fail "signed outputs are missing"
-APK_SHA=$("$TOOLS/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+APK_SHA=$("$TOOLS/apksigner" verify --print-certs "$APK" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1)
 jarsigner -verify "$AAB" | grep -q "jar verified" || fail "AAB signature does not verify"
 AAB_SHA=$(keytool -J-Duser.language=en -printcert -jarfile "$AAB" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | hex)
 [ "$APK_SHA" = "$KEY_SHA" ] && [ "$AAB_SHA" = "$KEY_SHA" ] || fail "APK/AAB certificate differs from the keystore"

@@ -75,7 +75,6 @@ fun ScanScreen(model: AppViewModel, onOpenCamera: (String) -> Unit) {
                 }
                 if (model.scanError.isNotEmpty()) Text(model.scanError, color = MaterialTheme.colorScheme.error)
             }
-        }
         if (devices != null) {
             if (devices.isEmpty()) {
                 if (!model.scanning) Text(stringResource(R.string.no_devices))

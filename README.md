@@ -8,9 +8,9 @@ Version 1.1.0 is a development build, not a production release. Not yet tested o
 Not yet built: Firebase, AdMob, accounts, cloud sync, Top 1000 scan.
 
 ## Build
-GitHub Actions builds `ip-camera-recovery-debug` (testing only). A signed APK/AAB is built when these repository
-secrets exist: `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
-Never commit the keystore.
+GitHub Actions builds a debug APK (testing only) and, with the existing repository secrets `KEYSTORE_BASE64`,
+`KEYSTORE_PASSWORD` and `KEY_PASSWORD`, a signed release APK and AAB (`tools/release.sh`).
+Never commit the keystore and never replace it: installed copies can only be updated by the same key.
 
 ## Engine tests
 `MEDIAMTX=/path/to/mediamtx tools/lab-test.sh` (real RTSP server, simulated ONVIF camera).

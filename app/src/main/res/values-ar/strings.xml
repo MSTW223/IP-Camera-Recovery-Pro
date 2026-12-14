@@ -1,78 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">IP Camera Recovery Pro</string>
-    <string name="app_subtitle">مساعد التشخيص واستعادة كاميرات المراقبة للمحترفين</string>
-    
-    <!-- Navigation Tabs -->
-    <string name="nav_discovery">الكشف</string>
-    <string name="nav_details">التفاصيل</string>
+    <string name="nav_scan">الفحص</string>
+    <string name="nav_cameras">الكاميرات</string>
+    <string name="nav_storage">التخزين</string>
     <string name="nav_diagnostics">التشخيص</string>
-    <string name="nav_recovery">الاستعادة الرسمية</string>
-    <string name="nav_tools">أدوات CCTV</string>
-    <string name="nav_settings">الإعدادات</string>
-
-    <!-- Discovery Screen -->
-    <string name="discovery_title">كشف كاميرات الشبكة</string>
-    <string name="discovery_subtitle">فحص الشبكة المحلية لأجهزة داهوا (Dahua) وهايكفيجن (Hikvision) وONVIF</string>
-    <string name="btn_start_scan">بدء فحص الشبكة</string>
-    <string name="btn_stop_scan">إيقاف الفحص</string>
-    <string name="filter_all">جميع الكاميرات</string>
-    <string name="filter_hikvision">هايكفيجن (SADP)</string>
-    <string name="filter_dahua">داهوا (DHIP)</string>
-    <string name="filter_onvif">معيار ONVIF العام</string>
-    <string name="search_hint">ابحث بواسطة IP أو MAC أو الموديل أو الرقم التسلسلي...</string>
-    <string name="status_scanning">جاري إرسال حزم الاستكشاف عبر المنافذ 37020 و 37810 و ONVIF...</string>
-    <string name="status_idle">جاهز للفحص. اضغط زر البدء أعلاه.</string>
-    <string name="devices_found">تم اكتشاف %1$d كاميرا</string>
-
-    <!-- Device Details -->
-    <string name="device_details_title">بيانات ومواصفات الكاميرا</string>
-    <string name="lbl_ip">عنوان IP</string>
-    <string name="lbl_mac">عنوان الماك (MAC)</string>
-    <string name="lbl_vendor">الشركة المصنعة</string>
-    <string name="lbl_model">موديل الكاميرا</string>
-    <string name="lbl_serial">الرقم التسلسلي (S/N)</string>
-    <string name="lbl_firmware">إصدار السوفتوير (Firmware)</string>
-    <string name="lbl_protocol">بروتوكول الاستكشاف</string>
-    <string name="lbl_ports">المنافذ الأساسية</string>
-    <string name="lbl_rtsp_stream">رابط بث RTSP المباشر</string>
-    <string name="lbl_snapshot_url">رابط التقاط الصورة (Snapshot)</string>
-    <string name="btn_ping_test">فحص سرعة الاتصال (Ping)</string>
-    <string name="btn_port_audit">فحص المنافذ المفتوحة</string>
-    <string name="btn_open_web">فتح لوحة تحكم الويب</string>
-    <string name="btn_view_recovery">عرض دليل الاستعادة الرسمي</string>
-
-    <!-- Network Diagnostics -->
-    <string name="diagnostics_title">تشخيص الشبكة والاتصال</string>
-    <string name="ping_tester_title">فحص استجابة Ping وقياس التردد</string>
-    <string name="port_scanner_title">تدقيق منافذ كاميرات المراقبة</string>
-    <string name="subnet_calc_title">حاسبة الشبكة الفرعية وفحص تعارض IP</string>
-    <string name="btn_run_diagnostics">بدء فحص الشبكة</string>
-    <string name="lbl_target_ip">عنوان IP الهدف</string>
-    <string name="lbl_packet_loss">فقدان الحزم</string>
-    <string name="lbl_latency">متوسط زمن الاستجابة</string>
-    <string name="lbl_jitter">الاضطراب (Jitter)</string>
-
-    <!-- Official Recovery -->
-    <string name="recovery_title">إجراءات الاستعادة المعتمدة</string>
-    <string name="recovery_subtitle">بروتوكولات إعادة ضبط كلمة المرور المعتمدة من الشركات المصنعة</string>
-    <string name="recovery_ethics_warning">تنبيه الامتثال الأخلاقي والقانوني: يتبع هذا المساعد بدقة الإجراءات الرسمية المصرح بها من الشركات المصنعة. لا يُجري التطبيق أي هجمات تخمين (Brute Force) أو اختراق أمني أو تجاوز غير مصرح به. يجب على الفني امتلاك إذن رسمي وإثبات ملكية للجهاز.</string>
-    <string name="tab_hikvision_recovery">بروتوكولات هايكفيجن</string>
-    <string name="tab_dahua_recovery">بروتوكولات داهوا</string>
-    <string name="tab_hardware_reset">أزرار إعادة الضبط الفيزيائية</string>
-
-    <!-- Tools -->
-    <string name="tools_title">أدوات مهندس كاميرات المراقبة</string>
-    <string name="calc_storage_title">حاسبة الباندويث والتخزين</string>
-    <string name="calc_lens_title">حاسبة البعد البؤري للعدسة وزوايا DORI</string>
-    <string name="lbl_codec">ترميز الضغط</string>
-    <string name="lbl_resolution">الدقة</string>
-    <string name="lbl_days">أيام التسجيل المطلوبة</string>
-    <string name="lbl_storage_needed">سعة التخزين المطلوبة</string>
-    <string name="lbl_dori_detect">مسافة الكشف (Detection)</string>
-    <string name="lbl_dori_identify">مسافة التعرف الدقيق (Identify)</string>
-
-    <!-- Permissions -->
-    <string name="permission_rationale">يتطلب نظام أندرويد إذن الوصول للواي فاي والموقع الجغرافي للتمكن من فحص واستكشاف الكاميرات على الشبكة المحلية.</string>
-    <string name="btn_grant_permission">منح أذونات الشبكة</string>
+    <string name="nav_more">المزيد</string>
+    <string name="targets">الأهداف (عنوان أو نطاق أو CIDR)</string>
+    <string name="ports">المنافذ</string>
+    <string name="mode_discovery">اكتشاف</string>
+    <string name="mode_camera">منافذ الكاميرات</string>
+    <string name="mode_top100">أشهر 100</string>
+    <string name="mode_custom">مخصص</string>
+    <string name="mode_full">كل TCP</string>
+    <string name="mode_udp">UDP</string>
+    <string name="authorized">أملك هذه الشبكة أو لدي تصريح بفحصها</string>
+    <string name="start">بدء الفحص</string>
+    <string name="stop">إيقاف</string>
+    <string name="discovering">جارٍ اكتشاف الأجهزة</string>
+    <string name="scanning">جارٍ فحص المنافذ</string>
+    <string name="no_devices">لم يستجب أي جهاز.</string>
+    <string name="open_camera">فتح أدوات الكاميرا</string>
+    <string name="mac_note">نظام Android لا يسمح للتطبيقات بقراءة عناوين MAC.</string>
+    <string name="host">عنوان IP للجهاز</string>
+    <string name="http_port">منفذ HTTP</string>
+    <string name="username">اسم المستخدم</string>
+    <string name="password">كلمة المرور</string>
+    <string name="extract">استخراج روابط البث</string>
+    <string name="working">جارٍ العمل…</string>
+    <string name="channel">القناة</string>
+    <string name="inferred">يُستنتج البث الرئيسي والفرعي من الدقة.</string>
+    <string name="copy">نسخ الرابط</string>
+    <string name="play">تشغيل</string>
+    <string name="playback">عرض الفيديو</string>
+    <string name="presets">المواضع المحفوظة</string>
+    <string name="export_csv">حفظ CSV</string>
+    <string name="export_pdf">حفظ PDF</string>
+    <string name="saved">تم الحفظ</string>
+    <string name="storage_title">حاسبة التخزين وأيام التسجيل</string>
+    <string name="count">عدد الكاميرات</string>
+    <string name="resolution">الدقة</string>
+    <string name="codec">الترميز</string>
+    <string name="fps">الإطارات في الثانية</string>
+    <string name="bitrate">معدل البت Mbps (فارغ = تقدير)</string>
+    <string name="recording" formatted="false">نسبة وقت التسجيل %</string>
+    <string name="audio">الصوت</string>
+    <string name="add_group">إضافة مجموعة كاميرات</string>
+    <string name="remove">حذف</string>
+    <string name="disks">عدد الأقراص</string>
+    <string name="size">سعة القرص (TB)</string>
+    <string name="raid">RAID</string>
+    <string name="reserved" formatted="false">المساحة المحجوزة %</string>
+    <string name="target">الأيام المطلوبة</string>
+    <string name="days">أيام التسجيل المتوقعة</string>
+    <string name="range">المدى (الأدنى – الأقصى)</string>
+    <string name="total_mbps">إجمالي معدل البت (Mbps)</string>
+    <string name="daily">الاستهلاك اليومي (GB)</string>
+    <string name="weekly">الأسبوعي (GB)</string>
+    <string name="monthly">خلال 30 يوماً (GB)</string>
+    <string name="usable">السعة القابلة للتسجيل (GB)</string>
+    <string name="needed">سعة الأقراص المطلوبة (TB)</string>
+    <string name="utilization" formatted="false">استهلاك السعة لتحقيق الهدف %</string>
+    <string name="estimate">هذه تقديرات فقط. حركة المشهد وإعدادات الكاميرا تغيّر النتيجة.</string>
+    <string name="run">تشغيل الاختبار</string>
+    <string name="ping">Ping (4 محاولات)</string>
+    <string name="received">المستلمة</string>
+    <string name="latency">متوسط زمن الاستجابة (ms)</string>
+    <string name="camera_ports">منافذ الكاميرات</string>
+    <string name="subnet">حاسبة الشبكة الفرعية</string>
+    <string name="prefix">طول البادئة</string>
+    <string name="history">سجل الفحص</string>
+    <string name="no_history">لا توجد عمليات فحص محفوظة.</string>
+    <string name="compare">مقارنة آخر عمليتي فحص</string>
+    <string name="added">أجهزة جديدة</string>
+    <string name="removed">أجهزة اختفت</string>
+    <string name="changed">تغيّرت المنافذ المفتوحة</string>
+    <string name="language">اللغة</string>
+    <string name="recovery">أدلة الاستعادة الرسمية</string>
+    <string name="lens">حاسبة العدسة ومسافات DORI</string>
+    <string name="about">الإصدار</string>
+    <string name="back">رجوع</string>
+    <string name="invalid">تحقق من القيم المدخلة.</string>
+    <string name="recovery_title">إجراءات الاستعادة الرسمية</string>
+    <string name="recovery_subtitle">إعادة ضبط كلمة المرور بالطرق المعتمدة من الشركة</string>
+    <string name="recovery_ethics_warning">استخدم إجراءات الشركة الرسمية على أجهزة تملكها أو لديك تصريح بصيانتها فقط. التطبيق لا يخمّن كلمات المرور ولا يتجاوزها.</string>
+    <string name="tab_hikvision_recovery">هايكفيجن</string>
+    <string name="tab_dahua_recovery">داهوا</string>
+    <string name="tab_hardware_reset">أزرار الضبط</string>
 </resources>

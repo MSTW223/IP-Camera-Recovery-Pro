@@ -5,38 +5,6 @@ import kotlin.math.tan
 
 object CctvCalculators {
 
-    data class StorageEstimate(
-        val dailyGigabytesPerCamera: Double,
-        val totalGigabytes: Double,
-        val totalTerabytes: Double,
-        val recommendedHddTb: Int
-    )
-
-    fun calculateStorage(
-        cameraCount: Int,
-        bitrateKbps: Int,
-        recordingHoursPerDay: Int,
-        retentionDays: Int
-    ): StorageEstimate {
-        // Bitrate in Kbps -> KB/s -> MB/s
-        val bitsPerSecond = bitrateKbps * 1000.0
-        val bytesPerSecond = bitsPerSecond / 8.0
-        val bytesPerHour = bytesPerSecond * 3600.0
-        val bytesPerDayPerCam = bytesPerHour * recordingHoursPerDay
-        val gbPerDayPerCam = bytesPerDayPerCam / (1024.0 * 1024.0 * 1024.0)
-
-        val totalGb = gbPerDayPerCam * cameraCount * retentionDays
-        val totalTb = totalGb / 1024.0
-        val recommendedTb = kotlin.math.ceil(totalTb * 1.15).toInt() // 15% safety headroom
-
-        return StorageEstimate(
-            dailyGigabytesPerCamera = String.format("%.2f", gbPerDayPerCam).toDouble(),
-            totalGigabytes = String.format("%.2f", totalGb).toDouble(),
-            totalTerabytes = String.format("%.2f", totalTb).toDouble(),
-            recommendedHddTb = if (recommendedTb < 1) 1 else recommendedTb
-        )
-    }
-
     data class LensFovResult(
         val horizontalFovDegrees: Double,
         val verticalFovDegrees: Double,
@@ -69,12 +37,12 @@ object CctvCalculators {
         val identifyDist = (focalLengthMm * horizontalResolutionPx) / (sensorWidthMm * 250.0)
 
         return LensFovResult(
-            horizontalFovDegrees = String.format("%.1f", hFovDeg).toDouble(),
-            verticalFovDegrees = String.format("%.1f", vFovDeg).toDouble(),
-            detectDistanceMeters = String.format("%.1f", detectDist).toDouble(),
-            observeDistanceMeters = String.format("%.1f", observeDist).toDouble(),
-            recognizeDistanceMeters = String.format("%.1f", recognizeDist).toDouble(),
-            identifyDistanceMeters = String.format("%.1f", identifyDist).toDouble()
+            horizontalFovDegrees = String.format(java.util.Locale.US, "%.1f", hFovDeg).toDouble(),
+            verticalFovDegrees = String.format(java.util.Locale.US, "%.1f", vFovDeg).toDouble(),
+            detectDistanceMeters = String.format(java.util.Locale.US, "%.1f", detectDist).toDouble(),
+            observeDistanceMeters = String.format(java.util.Locale.US, "%.1f", observeDist).toDouble(),
+            recognizeDistanceMeters = String.format(java.util.Locale.US, "%.1f", recognizeDist).toDouble(),
+            identifyDistanceMeters = String.format(java.util.Locale.US, "%.1f", identifyDist).toDouble()
         )
     }
 }

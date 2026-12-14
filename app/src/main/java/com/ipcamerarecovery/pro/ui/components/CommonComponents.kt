@@ -60,7 +60,7 @@ fun SpecItemRow(label: String, value: String, isMono: Boolean = false) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertling
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,

@@ -1,78 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IP Camera Recovery Pro</string>
-    <string name="app_subtitle">CCTV Diagnostic &amp; Recovery Assistant</string>
-    
-    <!-- Navigation Tabs -->
-    <string name="nav_discovery">Discovery</string>
-    <string name="nav_details">Details</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_cameras">Cameras</string>
+    <string name="nav_storage">Storage</string>
     <string name="nav_diagnostics">Diagnostics</string>
-    <string name="nav_recovery">Recovery</string>
-    <string name="nav_tools">Tools</string>
-    <string name="nav_settings">Settings</string>
-
-    <!-- Discovery Screen -->
-    <string name="discovery_title">Network Camera Discovery</string>
-    <string name="discovery_subtitle">Scan local network for Dahua, Hikvision &amp; ONVIF devices</string>
-    <string name="btn_start_scan">Start Discovery Scan</string>
-    <string name="btn_stop_scan">Stop Scan</string>
-    <string name="filter_all">All Devices</string>
-    <string name="filter_hikvision">Hikvision (SADP)</string>
-    <string name="filter_dahua">Dahua (DHIP)</string>
-    <string name="filter_onvif">ONVIF / Generic</string>
-    <string name="search_hint">Search by IP, MAC, Model, or Serial...</string>
-    <string name="status_scanning">Probing UDP 37020 / 37810 and ONVIF WS-Discovery...</string>
-    <string name="status_idle">Ready to scan. Tap start button above.</string>
-    <string name="devices_found">%1$d Cameras Discovered</string>
-
-    <!-- Device Details -->
-    <string name="device_details_title">Device Specification</string>
-    <string name="lbl_ip">IP Address</string>
-    <string name="lbl_mac">MAC Address</string>
-    <string name="lbl_vendor">Manufacturer</string>
-    <string name="lbl_model">Device Model</string>
-    <string name="lbl_serial">Serial Number</string>
-    <string name="lbl_firmware">Firmware Version</string>
-    <string name="lbl_protocol">Discovery Protocol</string>
-    <string name="lbl_ports">Standard Ports</string>
-    <string name="lbl_rtsp_stream">RTSP Main Stream URL</string>
-    <string name="lbl_snapshot_url">Snapshot URL</string>
-    <string name="btn_ping_test">Run Ping Diagnostics</string>
-    <string name="btn_port_audit">Audit Open Ports</string>
-    <string name="btn_open_web">Open Web Management</string>
-    <string name="btn_view_recovery">View Official Recovery Guide</string>
-
-    <!-- Network Diagnostics -->
-    <string name="diagnostics_title">Network Diagnostics</string>
-    <string name="ping_tester_title">ICMP &amp; Socket Ping Tester</string>
-    <string name="port_scanner_title">CCTV Port Auditor</string>
-    <string name="subnet_calc_title">Subnet &amp; IP Conflict Auditor</string>
-    <string name="btn_run_diagnostics">Execute Network Test</string>
-    <string name="lbl_target_ip">Target IP Address</string>
-    <string name="lbl_packet_loss">Packet Loss</string>
-    <string name="lbl_latency">Avg Latency</string>
-    <string name="lbl_jitter">Jitter</string>
-
-    <!-- Official Recovery -->
+    <string name="nav_more">More</string>
+    <string name="targets">Targets (IP, range or CIDR)</string>
+    <string name="ports">Ports</string>
+    <string name="mode_discovery">Discovery</string>
+    <string name="mode_camera">Camera ports</string>
+    <string name="mode_top100">Top 100</string>
+    <string name="mode_custom">Custom</string>
+    <string name="mode_full">Full TCP</string>
+    <string name="mode_udp">UDP</string>
+    <string name="authorized">I own this network or am authorised to scan it</string>
+    <string name="start">Start scan</string>
+    <string name="stop">Stop</string>
+    <string name="discovering">Discovering devices</string>
+    <string name="scanning">Scanning ports</string>
+    <string name="no_devices">No devices answered.</string>
+    <string name="open_camera">Open camera tools</string>
+    <string name="mac_note">Android does not let apps read MAC addresses.</string>
+    <string name="host">Device IP address</string>
+    <string name="http_port">HTTP port</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="extract">Extract streams</string>
+    <string name="working">Working…</string>
+    <string name="channel">Channel</string>
+    <string name="inferred">Main/Sub is inferred from resolution.</string>
+    <string name="copy">Copy link</string>
+    <string name="play">Play</string>
+    <string name="playback">Playback</string>
+    <string name="presets">Presets</string>
+    <string name="export_csv">Save CSV</string>
+    <string name="export_pdf">Save PDF</string>
+    <string name="saved">Saved</string>
+    <string name="storage_title">CCTV storage and recording days</string>
+    <string name="count">Cameras</string>
+    <string name="resolution">Resolution</string>
+    <string name="codec">Codec</string>
+    <string name="fps">FPS</string>
+    <string name="bitrate">Bitrate Mbps (empty = estimate)</string>
+    <string name="recording" formatted="false">Recording time %</string>
+    <string name="audio">Audio</string>
+    <string name="add_group">Add camera group</string>
+    <string name="remove">Remove</string>
+    <string name="disks">Number of HDDs</string>
+    <string name="size">TB per HDD</string>
+    <string name="raid">RAID</string>
+    <string name="reserved" formatted="false">Reserved %</string>
+    <string name="target">Target days</string>
+    <string name="days">Expected recording days</string>
+    <string name="range">Range (min – max)</string>
+    <string name="total_mbps">Total bitrate (Mbps)</string>
+    <string name="daily">Daily storage (GB)</string>
+    <string name="weekly">Weekly (GB)</string>
+    <string name="monthly">30 days (GB)</string>
+    <string name="usable">Usable capacity (GB)</string>
+    <string name="needed">HDD capacity needed (TB)</string>
+    <string name="utilization" formatted="false">Capacity used for target %</string>
+    <string name="estimate">Estimates only. Scene activity and camera settings change real results.</string>
+    <string name="run">Run test</string>
+    <string name="ping">Ping (4 attempts)</string>
+    <string name="received">Received</string>
+    <string name="latency">Average latency (ms)</string>
+    <string name="camera_ports">Camera ports</string>
+    <string name="subnet">Subnet calculator</string>
+    <string name="prefix">Prefix length</string>
+    <string name="history">Scan history</string>
+    <string name="no_history">No saved scans.</string>
+    <string name="compare">Compare last two scans</string>
+    <string name="added">New devices</string>
+    <string name="removed">Missing devices</string>
+    <string name="changed">Open ports changed</string>
+    <string name="language">Language</string>
+    <string name="recovery">Official recovery guides</string>
+    <string name="lens">Lens and DORI calculator</string>
+    <string name="about">Version</string>
+    <string name="back">Back</string>
+    <string name="invalid">Check the entered values.</string>
     <string name="recovery_title">Official Recovery Procedures</string>
-    <string name="recovery_subtitle">Manufacturer-Supported Password Reset Protocols</string>
-    <string name="recovery_ethics_warning">STRICT COMPLIANCE NOTICE: This assistant strictly follows authorized manufacturer reset procedures. It NEVER attempts brute-force attacks, security exploits, or unauthorized password bypasses. Technicians must possess physical ownership proof or authorized work orders.</string>
+    <string name="recovery_subtitle">Manufacturer-supported password reset procedures</string>
+    <string name="recovery_ethics_warning">Only follow manufacturer reset procedures on devices you own or are authorised to service. This app never guesses or bypasses passwords.</string>
     <string name="tab_hikvision_recovery">Hikvision Protocols</string>
     <string name="tab_dahua_recovery">Dahua Protocols</string>
     <string name="tab_hardware_reset">Hardware Reset Buttons</string>
-
-    <!-- Tools -->
-    <string name="tools_title">CCTV Engineering Field Tools</string>
-    <string name="calc_storage_title">Bandwidth &amp; Storage Calculator</string>
-    <string name="calc_lens_title">Lens Focal Length &amp; DORI Calculator</string>
-    <string name="lbl_codec">Compression Codec</string>
-    <string name="lbl_resolution">Resolution</string>
-    <string name="lbl_days">Retention Days</string>
-    <string name="lbl_storage_needed">Required HDD Storage</string>
-    <string name="lbl_dori_detect">Detection Distance</string>
-    <string name="lbl_dori_identify">Identification Distance</string>
-
-    <!-- Permissions -->
-    <string name="permission_rationale">Wi-Fi and Location permissions are required by Android OS to discover IP cameras on the local Wi-Fi subnet.</string>
-    <string name="btn_grant_permission">Grant Network Permissions</string>
 </resources>

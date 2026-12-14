@@ -1,21 +1,18 @@
 package com.ipcamerarecovery.pro.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.LockReset
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.ipcamerarecovery.pro.R
 
-sealed class Screen(
-    val route: String,
-    val titleResId: Int,
-    val icon: ImageVector
-) {
-    object Discovery : Screen("discovery", com.ipcamerarecovery.pro.R.string.nav_discovery, Icons.Default.Videocam)
-    object Diagnostics : Screen("diagnostics", com.ipcamerarecovery.pro.R.string.nav_diagnostics, Icons.Default.NetworkCheck)
-    object Recovery : Screen("recovery", com.ipcamerarecovery.pro.R.string.nav_recovery, Icons.Default.LockReset)
-    object Tools : Screen("tools", com.ipcamerarecovery.pro.R.string.nav_tools, Icons.Default.Build)
-    object Settings : Screen("settings", com.ipcamerarecovery.pro.R.string.nav_settings, Icons.Default.Settings)
+enum class Screen(val title: Int, val icon: ImageVector) {
+    SCAN(R.string.nav_scan, Icons.Default.Search),
+    CAMERAS(R.string.nav_cameras, Icons.Default.Videocam),
+    STORAGE(R.string.nav_storage, Icons.Default.Storage),
+    DIAGNOSTICS(R.string.nav_diagnostics, Icons.Default.NetworkCheck),
+    MORE(R.string.nav_more, Icons.Default.Menu),
 }

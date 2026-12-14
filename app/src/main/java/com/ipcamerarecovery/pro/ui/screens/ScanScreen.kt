@@ -1,29 +1,37 @@
 package com.ipcamerarecovery.pro.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ipcamerarecovery.pro.AppViewModel
 import com.ipcamerarecovery.pro.R
-import com.ipcamerarecovery.pro.core.Host
+import com.ipcamerarecovery.pro.core.Device
 import com.ipcamerarecovery.pro.core.ScanMode
 import com.ipcamerarecovery.pro.ui.components.*
 
 @Composable
 fun ScanScreen(model: AppViewModel, onOpenCamera: (String) -> Unit) {
-    var mode by remember { mutableStateOf(ScanMode.CAMERA) }
-    var custom by remember { mutableStateOf("1-1000") }
-    var authorized by remember { mutableStateOf(false) }
-    val hosts = model.hosts
+    var mode by rememberSaveable { mutableStateOf(ScanMode.CAMERA) }
+    var custom by rememberSaveable { mutableStateOf("1-1000") }
+    var authorized by rememberSaveable { mutableStateOf(false) }
+    var identify by rememberSaveable { mutableStateOf(true) }
+    var selected by rememberSaveable { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    val devices = model.devices
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        item {
+    val device = devices?.firstOrNull { it.ip == selected }
+    if (device != null) {
+        DeviceDetailScreen(device, { selected = "" }, onOpenCamera)
+        return
+    }
+
+    ScanResults(devices, model.filter, { selected = it.ip }, listState) {
             Panel {
                 Field(R.string.targets, model.targets, { model.targets = it })
                 Chips(ScanMode.values().toList(), mode, {
@@ -46,53 +54,55 @@ fun ScanScreen(model: AppViewModel, onOpenCamera: (String) -> Unit) {
                     Checkbox(checked = authorized, onCheckedChange = { authorized = it })
                     Text(stringResource(R.string.authorized))
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = identify, onCheckedChange = { identify = it }, enabled = !model.scanning)
+                    Text(stringResource(R.string.identify_option))
+                }
                 if (model.scanning) {
-                    Text(stringResource(if (model.discovering) R.string.discovering else R.string.scanning) + " ${model.done} / ${model.total}")
+                    Text(
+                        if (model.identifying) stringResource(R.string.identifying)
+                        else stringResource(if (model.discovering) R.string.discovering else R.string.scanning) + " ${model.done} / ${model.total}",
+                    )
                     LinearProgressIndicator(
                         progress = if (model.total > 0) model.done.toFloat() / model.total else 0f,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedButton(onClick = { model.stopScan() }) { Text(stringResource(R.string.stop)) }
                 } else {
-                    Button(onClick = { model.startScan(mode, custom) }, enabled = authorized, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { model.startScan(mode, custom, identify) }, enabled = authorized, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.start))
                     }
                 }
                 if (model.scanError.isNotEmpty()) Text(model.scanError, color = MaterialTheme.colorScheme.error)
             }
         }
-        if (hosts != null) {
-            item {
-                if (hosts.isEmpty()) Text(stringResource(R.string.no_devices))
-                else ExportButtons("scan", { csv(hosts) }, { report(hosts) })
-                Text(stringResource(R.string.mac_note), style = MaterialTheme.typography.bodySmall)
-            }
-            items(hosts, key = { it.ip }) { host ->
-                Panel {
-                    Text("${host.ip}  ${host.hostname}", style = MaterialTheme.typography.titleMedium)
-                    Text("${host.type} · ${host.method}" + (host.responseMs?.let { " · $it ms" } ?: ""))
-                    for (p in host.ports.filter { it.state == "OPEN" || host.ports.size <= 16 }) {
-                        Text("${p.protocol}/${p.port}  ${p.state}  ${p.service}  ${p.banner}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = { onOpenCamera(host.ip) }) { Text(stringResource(R.string.open_camera)) }
-                }
+        if (devices != null) {
+            if (devices.isEmpty()) {
+                if (!model.scanning) Text(stringResource(R.string.no_devices))
+            } else if (!model.scanning) {
+                ExportButtons("scan", { csv(devices) }, { report(devices) })
             }
         }
     }
 }
 
-private fun csv(hosts: List<Host>): String = buildString {
-    appendLine(csvRow("ip", "hostname", "type", "method", "protocol", "port", "state", "service", "banner"))
-    for (h in hosts) {
-        if (h.ports.isEmpty()) appendLine(csvRow(h.ip, h.hostname, h.type, h.method))
-        for (p in h.ports) appendLine(csvRow(h.ip, h.hostname, h.type, h.method, p.protocol, p.port, p.state, p.service, p.banner))
+// the CSV keeps every port state for diagnostics; the printed report lists open ports only
+private fun csv(devices: List<Device>): String = buildString {
+    appendLine(csvRow("ip", "hostname", "type", "confidence", "manufacturer", "method", "protocol", "port", "state", "service", "banner"))
+    for (d in devices) {
+        val id = d.identification
+        val head = arrayOf<Any?>(d.ip, d.host.hostname, id.type, id.confidence, id.clues.manufacturer, d.host.method)
+        if (d.host.ports.isEmpty()) appendLine(csvRow(*head))
+        for (p in d.host.ports) appendLine(csvRow(*head, p.protocol, p.port, p.state, p.service, p.banner))
     }
 }
 
-private fun report(hosts: List<Host>): String = buildString {
+private fun report(devices: List<Device>): String = buildString {
     appendLine("IP Camera Recovery Pro")
-    for (h in hosts) {
-        appendLine("\n${h.ip}  ${h.hostname}  ${h.type}  (${h.method})")
-        for (p in h.ports) appendLine("  ${p.protocol}/${p.port}  ${p.state}  ${p.service}  ${p.banner}")
+    for (d in devices) {
+        val id = d.identification
+        appendLine("\n${d.ip}  ${d.name}  ${id.type} (${id.confidence})  ${id.clues.manufacturer}")
+        if (d.openPorts.isEmpty()) appendLine("  No open ports")
+        for (p in d.openPorts) appendLine("  ${p.protocol}/${p.port}  ${p.service}  ${p.banner}")
     }
 }

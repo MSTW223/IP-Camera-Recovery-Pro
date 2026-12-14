@@ -95,7 +95,7 @@ object Scanner {
         return state to (System.nanoTime() - start) / 1_000_000
     }
 
-    private val trustAll = object : X509TrustManager {
+    internal val trustAll = object : X509TrustManager {
         override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
         override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
         override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
@@ -195,7 +195,8 @@ object Scanner {
     /** [known] maps addresses already answered by WS-Discovery or SADP to their advertised types. */
     fun scan(
         targets: List<String>, ports: List<Int>, udp: Boolean, control: Control,
-        known: Map<String, String> = emptyMap(), progress: (Int, Int) -> Unit,
+        known: Map<String, String> = emptyMap(), partial: ((List<Host>) -> Unit)? = null,
+        progress: (Int, Int) -> Unit,
     ): List<Host> {
         require(ports.size < 65535 || targets.size == 1) { "a full TCP scan is limited to one device" }
         require(targets.size.toLong() * ports.size <= 300_000) { "scan too large; reduce targets or ports" }
@@ -214,9 +215,30 @@ object Scanner {
             })
             val results = ConcurrentHashMap<String, MutableList<PortResult>>()
             val answered = ConcurrentHashMap<String, Boolean>()
+            val names = ConcurrentHashMap<String, String>()
+            pool.invokeAll(found.keys.map { ip ->
+                java.util.concurrent.Callable {
+                    names[ip] = try {
+                        java.net.InetAddress.getByName(ip).canonicalHostName.takeIf { it != ip }.orEmpty()
+                    } catch (e: Exception) {
+                        ""
+                    }
+                }
+            })
+            // also used for partial results, so devices appear while their ports are still being scanned
+            fun snapshot(): List<Host> = found.entries
+                .filter { it.value.first != "unconfirmed" || answered[it.key] == true }
+                .sortedBy { Scope.toLong(it.key) }
+                .map { (ip, how) ->
+                    val list = results[ip]?.let { rows -> synchronized(rows) { rows.sortedBy { it.port } } }.orEmpty()
+                    val method = if (how.first == "unconfirmed") "TCP scan reply" else how.first
+                    Host(ip, method, how.second, names[ip].orEmpty(), list, classify(list, known[ip].orEmpty()))
+                }
+            partial?.invoke(snapshot())
             val total = found.size * ports.size
             done.set(0)
             val protocol = if (udp) "udp" else "tcp"
+            var lastPartial = System.nanoTime()
             for (batch in found.keys.flatMap { ip -> ports.map { ip to it } }.chunked(256)) {
                 if (control.cancelled) break
                 pool.invokeAll(batch.map { (ip, port) ->
@@ -235,20 +257,12 @@ object Scanner {
                         }
                     }
                 })
-            }
-            return found.entries
-                .filter { it.value.first != "unconfirmed" || answered[it.key] == true }
-                .sortedBy { Scope.toLong(it.key) }
-                .map { (ip, how) ->
-                    val list = results[ip]?.sortedBy { it.port }.orEmpty()
-                    val name = try {
-                        java.net.InetAddress.getByName(ip).canonicalHostName.takeIf { it != ip }.orEmpty()
-                    } catch (e: Exception) {
-                        ""
-                    }
-                    val method = if (how.first == "unconfirmed") "TCP scan reply" else how.first
-                    Host(ip, method, how.second, name, list, classify(list, known[ip].orEmpty()))
+                if (partial != null && System.nanoTime() - lastPartial > 1_000_000_000L) {
+                    lastPartial = System.nanoTime()
+                    partial(snapshot())
                 }
+            }
+            return snapshot()
         } finally {
             pool.shutdownNow()
         }

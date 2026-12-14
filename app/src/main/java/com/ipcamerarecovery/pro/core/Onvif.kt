@@ -48,7 +48,8 @@ object Xml {
     fun escape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }
 
-data class DiscoveredDevice(val ip: String, val types: String, val name: String, val xaddrs: List<String>, val via: String)
+data class DiscoveredDevice(val ip: String, val types: String, val name: String, val xaddrs: List<String>, val via: String,
+    val scopes: String = "", val mac: String = "")
 
 /** WS-Discovery (ONVIF) and Hikvision SADP. Only real replies are returned. */
 object Discovery {
@@ -71,7 +72,8 @@ object Discovery {
                 name
             }
             DiscoveredDevice(ip, Xml.text(m, "Types"), decoded,
-                Xml.text(m, "XAddrs").split(Regex("\\s+")).filter { it.isNotEmpty() }, "ONVIF")
+                Xml.text(m, "XAddrs").split(Regex("\\s+")).filter { it.isNotEmpty() }, "ONVIF",
+                scopes = scopes.joinToString(" "))
         }
 
     private fun listen(message: String, target: InetSocketAddress, timeoutMs: Int, handle: (ByteArray, String) -> Unit) {
@@ -107,7 +109,8 @@ object Discovery {
         listen(sadpProbe(), InetSocketAddress("239.255.255.250", 37020), timeoutMs) { data, ip ->
             val root = Xml.parse(data)
             val model = Xml.text(root, "DeviceDescription")
-            if (root.localName == "ProbeMatch") found[ip] = DiscoveredDevice(ip, "", model, emptyList(), "Hikvision SADP")
+            if (root.localName == "ProbeMatch") found[ip] = DiscoveredDevice(ip, "", model, emptyList(), "Hikvision SADP",
+                mac = Xml.text(root, "MAC"))
         }
         return found.values.toList()
     }
